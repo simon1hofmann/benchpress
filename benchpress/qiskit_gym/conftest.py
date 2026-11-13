@@ -14,12 +14,12 @@ import pytest
 import qiskit
 import qiskit_ibm_runtime
 
-from benchpress.utilities.sampling import configure_sampling
+from benchpress.utilities.sampling import configure_benchmark
 
 
 @pytest.fixture
-def benchmark(benchmark):
-    return configure_sampling(benchmark)
+def benchmark(benchmark, request):
+    return configure_benchmark(benchmark, request)
 
 
 def pytest_report_header(config):

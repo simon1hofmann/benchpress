@@ -112,23 +112,24 @@ edges have a stable order. This does not equalize compiler search effort.
 JSON reports record the configuration, overrides, compiler defaults, CPU affinity and the installed
 Core revision and extension hash.
 
-MQT uses a fresh-process, whole-test timeout preflight because native MLIR
-programs cannot be pickled by the benchmark plugin. Its duration is recorded as
-`preflight_seconds`; it is not compilation time. Other gyms use the plugin's
-callable timeout, so equal numeric limits alone do not give equal timeout scope.
+MQT Core, Qiskit and TKET use the same fresh-process, whole-test timeout
+preflight. Native MLIR programs cannot be pickled by the benchmark plugin.
+Its duration is recorded as `preflight_seconds`; it is not compilation time.
+The timeout bounds this preflight only, not calibration plus repeated samples.
+Other gyms retain the plugin's callable timeout.
 Control-flow gate/depth metrics are marked non-comparable, including when
 compilation removes the control flow. Static nested counts are retained separately.
 
 
-### Sampling protocol for MQT Core and Qiskit
+### Sampling protocol for MQT Core, Qiskit and TKET
 
-Both gyms use the same calibrated sampler with the pinned pytest-benchmark fork.
+All three gyms use the same calibrated sampler with the pinned pytest-benchmark fork.
 For one iteration per round, the last measured output is reused for reporting;
 previous outputs are released outside the next measured interval. This avoids
 an extra compilation. JSON `extra_info.evaluation_timing` records the protocol
 and calibration/sampling durations. Batched rounds retain the plugin's extra
 return call and record a distinct protocol. Profiling uses the original sampler.
-Rerun both compilers when comparing against results from the original sampler:
+Rerun the compilers when comparing against results from the original sampler:
 output destruction is no longer part of single-iteration sample timing.
 
 ## :construction: Running the memory tests :construction:

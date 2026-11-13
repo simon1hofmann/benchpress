@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from benchpress.mqt_cc_gym.conftest import _timeout_preflight
+from benchpress.utilities.preflight import timeout_preflight
 from benchpress.mqt_cc_gym.utils.io import (
     mqt_load_qasm,
     mqt_prepare_compile,
@@ -195,7 +195,7 @@ def test_validation_preserves_operation_sites_and_parameters():
 def test_timeout_preflight_runs_whole_test_outside_timer(
     tmp_path, monkeypatch, outcome
 ):
-    import benchpress.mqt_cc_gym.conftest as hooks
+    import benchpress.utilities.preflight as hooks
 
     skipfile = tmp_path / "skipfile.txt"
     benchmark = SimpleNamespace(
@@ -238,14 +238,14 @@ def test_timeout_preflight_runs_whole_test_outside_timer(
         hooks.os, "killpg", lambda pid, _signal: killed.append(pid), raising=False
     )
     if outcome == "success":
-        _timeout_preflight(benchmark, request)
+        timeout_preflight(benchmark, request)
         assert benchmark.extra_info["preflight_seconds"] >= 0
     else:
         with pytest.raises(
             pytest.fail.Exception,
             match="exceeded" if outcome == "timeout" else "child diagnostics",
         ):
-            _timeout_preflight(benchmark, request)
+            timeout_preflight(benchmark, request)
     command, kwargs = commands[0]
     assert str(tmp_path / request.node.nodeid) in command
     assert "--timeout-skip-list=0" in command and "--benchmark-disable" in command

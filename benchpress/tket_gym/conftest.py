@@ -10,6 +10,9 @@
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
 
+import pytest
+from benchpress.utilities.sampling import configure_benchmark
+
 import importlib.metadata
 import pytket
 import qiskit
@@ -41,3 +44,8 @@ def pytest_benchmark_update_json(config, benchmarks, output_json):
         "qiskit": str(qiskit.__version__),
         "qiskit_ibm_runtime": str(qiskit_ibm_runtime.__version__),
     }
+
+
+@pytest.fixture
+def benchmark(benchmark, request):
+    return configure_benchmark(benchmark, request)

@@ -6,6 +6,16 @@ from math import ceil
 from time import perf_counter
 
 
+def configure_benchmark(benchmark, request):
+    """Apply the same preflight and sampling to Core, Qiskit and TKET."""
+    from benchpress.utilities.preflight import timeout_preflight
+
+    if benchmark.timeout_skip_list:
+        benchmark._check_timeout = partial(timeout_preflight, benchmark, request)
+    benchmark.extra_info["timeout_scope"] = "whole_test_preflight"
+    return configure_sampling(benchmark)
+
+
 def configure_sampling(benchmark):
     """Retain measured outputs; preserve the plugin profiling path."""
     if not benchmark.cprofile:
