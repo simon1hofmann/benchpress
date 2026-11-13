@@ -132,6 +132,48 @@ return call and record a distinct protocol. Profiling uses the original sampler.
 Rerun the compilers when comparing against results from the original sampler:
 output destruction is no longer part of single-iteration sample timing.
 
+### Checkpoints, resume and progress
+
+For long serial evaluations, enable the optional checkpoint plugin. It writes
+raw samples and setup/call/teardown outcomes after each phase and prints progress
+every 30 seconds, including a rough ETA based on elapsed time per completed case.
+Heterogeneous circuits can make that estimate inaccurate.
+
+```bash
+python -m pytest -p benchpress.utilities.checkpoints \
+  benchpress/mqt_cc_gym/abstract_transpile/test_qasmbench.py::TestWorkoutAbstractQasmBenchSmall \
+  --timeout-skip-list=600 --benchmark-min-rounds=3 \
+  --checkpoint=mqt-small-1.jsonl --benchmark-json=mqt-small-1.json
+```
+
+Resume with the same selection and settings, a new output name and
+`--resume-checkpoint=mqt-small-1.jsonl --checkpoint=mqt-small-2.jsonl`.
+Use a new `--benchmark-json` path too: pytest-benchmark overwrites that file.
+Checkpoints themselves are never overwritten. The new checkpoint carries forward
+all completed cases, including failures/skips; interrupted cases run again.
+A missing teardown is incomplete, and a failed teardown remains a failure even
+if compilation passed. An incomplete final JSONL line is ignored during recovery;
+malformed interior lines are errors. Checkpoints remain usable even if the final
+pytest-benchmark JSON is empty or missing after interruption.
+
+Resume checks the collected cases, Python sources, configuration, dependency
+versions, Core build identity when applicable, sampling settings, timeout, CPU
+affinity and selected thread environment variables. Keep circuit data and the
+machine unchanged; this is not a CPU reservation or a full machine-state check.
+Run each compiler in its own process and keep its checkpoints separate. Final
+pytest-benchmark JSON and the exit code describe the current attempt only; the
+checkpoint contains cumulative outcomes and samples, accessible using
+`benchpress.utilities.checkpoints.read_checkpoint(path)`. A case counts as
+successful only if its call passed and no setup/teardown phase failed.
+
+Use `--case-plan=plan.json` to select and order cases explicitly. The file is a
+nonempty JSON array of exact pytest node IDs from `--collect-only -qq`; missing or
+duplicate IDs are rejected. Keep the same plan when resuming. Standard pytest
+paths select Small/Medium/Large, device or Hamiltonian categories, or a whole gym.
+The plugin deliberately does not infer results for unrun topologies or schedule
+parallel benchmarks.
+
+
 ## :construction: Running the memory tests :construction:
 
 Benchmarking the amount of memory a test uses can be very costly in terms of time and memory.  Here we use the `pytest-memray` plugin.  Calling the memory bechmark looks like:
