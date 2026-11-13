@@ -47,7 +47,9 @@ class TestWorkoutAbstractQasmBenchSmall(WorkoutAbstractQasmBenchSmall):
             circuit.num_qubits, circ_and_topo[1], control_flow=True
         )
         pm = generate_preset_pass_manager(
-            optimization_level=OPTIMIZATION_LEVEL, backend=backend
+            optimization_level=OPTIMIZATION_LEVEL,
+            backend=backend,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
         )
 
         @benchmark
@@ -68,7 +70,9 @@ class TestWorkoutAbstractQasmBenchMedium(WorkoutAbstractQasmBenchMedium):
             circuit.num_qubits, circ_and_topo[1], control_flow=True
         )
         pm = generate_preset_pass_manager(
-            optimization_level=OPTIMIZATION_LEVEL, backend=backend
+            optimization_level=OPTIMIZATION_LEVEL,
+            backend=backend,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
         )
 
         @benchmark
@@ -89,7 +93,9 @@ class TestWorkoutAbstractQasmBenchLarge(WorkoutAbstractQasmBenchLarge):
             circuit.num_qubits, circ_and_topo[1], control_flow=True
         )
         pm = generate_preset_pass_manager(
-            optimization_level=OPTIMIZATION_LEVEL, backend=backend
+            optimization_level=OPTIMIZATION_LEVEL,
+            backend=backend,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
         )
 
         @benchmark

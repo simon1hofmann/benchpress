@@ -1,5 +1,5 @@
 # Core main with native Qiskit 2.6 support; pin the source for reproducibility.
-mqt-core @ git+https://github.com/munich-quantum-toolkit/core.git@69877d981620219d0bd124af005801f26dd77468
+mqt-core @ git+https://github.com/munich-quantum-toolkit/core.git@d13608b47f8963297f506ac66466251f6b40b68b
 qiskit[qasm3-import]>=2.5.0,<2.7.0
 qiskit-ibm-runtime
 numpy

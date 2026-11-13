@@ -102,10 +102,14 @@ logical wire order and idle qubits without device placement. Their JSON records
 a different compilation scope and should not be compared directly.
 
 `mapping_trials` and `mapping_iterations` in `[mqt-cc]` control placement effort.
-The supplied 23 starts and two refinement rounds approximate Qiskit level 2's
-layout effort, but Core has no separate final-routing restart control. They do
-not establish identical search work. Remove these options to use Core defaults.
-JSON reports record overrides, compiler defaults, CPU affinity and the installed
+The supplied configuration uses Core defaults: an affinity-aware trial count
+with a minimum of eight, and two refinement rounds. Compiler defaults do not
+equalize algorithmic search effort.
+The `[general] seed` (42 by default) controls synthetic backend properties,
+Qiskit transpiler seeds and Python/NumPy random generators. Synthetic coupling
+edges have a stable order. This does not equalize compiler search effort.
+
+JSON reports record the configuration, overrides, compiler defaults, CPU affinity and the installed
 Core revision and extension hash.
 
 MQT uses a fresh-process, whole-test timeout preflight because native MLIR

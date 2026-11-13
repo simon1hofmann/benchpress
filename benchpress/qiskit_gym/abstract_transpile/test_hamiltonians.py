@@ -45,7 +45,9 @@ class TestWorkoutAbstractHamiltonians(WorkoutAbstractHamiltonians):
         )
         TWO_Q_GATE = backend.two_q_gate_type
         pm = generate_preset_pass_manager(
-            optimization_level=OPTIMIZATION_LEVEL, backend=backend
+            optimization_level=OPTIMIZATION_LEVEL,
+            backend=backend,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
         )
 
         @benchmark

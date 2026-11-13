@@ -1,3 +1,4 @@
+from benchpress.config import Configuration
 from bqskit.ext import bqskit_to_qiskit
 from pytket.extensions.qiskit import tk_to_qiskit
 from qiskit.providers.fake_provider import GenericBackendV2
@@ -18,7 +19,9 @@ from benchpress.tket_gym.utils.tket_backend_utils import TketFlexibleBackend
 
 def check_hamiltonian_equiv(spop):
     bk_backend = BqskitFlexibleBackend(4, "all-to-all")
-    qk_backend = GenericBackendV2(4)
+    qk_backend = GenericBackendV2(
+        4, seed=Configuration.options["general"].get("seed", 42)
+    )
     tk_backend = TketFlexibleBackend(4, "all-to-all")
 
     bk_qc = bqskit_hamiltonian_circuit(spop)
@@ -32,7 +35,10 @@ def check_hamiltonian_equiv(spop):
         compiler=Compiler(),
     )
     qk_qct = generate_preset_pass_manager(
-        optimization_level=2, initial_layout=list(range(4)), backend=qk_backend
+        optimization_level=2,
+        initial_layout=list(range(4)),
+        backend=qk_backend,
+        seed_transpiler=Configuration.options["general"].get("seed", 42),
     ).run(qk_qc)
     # TODO look into equivalency for tket with optimisation_level=2, currently there is a mismatch - aggressive optimization?
     tk_backend.default_compilation_pass(optimisation_level=1).apply(tk_qc)
@@ -40,14 +46,14 @@ def check_hamiltonian_equiv(spop):
     bk_qct = bqskit_to_qiskit(bk_qct)
     tk_qc = tk_to_qiskit(tk_qc)
 
-    assert Operator.from_circuit(qk_qct).equiv(
-        bk_qct, atol=1e-6
-    ), "Qiskit/Bqskit Hamiltonians not equal"
+    assert Operator.from_circuit(qk_qct).equiv(bk_qct, atol=1e-6), (
+        "Qiskit/Bqskit Hamiltonians not equal"
+    )
     # Note that tket and qiskit have different qubit endianess
     rlayout = Layout({q: i for i, q in enumerate(qk_qct.qubits[::-1])})
-    assert Operator.from_circuit(qk_qct, layout=rlayout).equiv(
-        tk_qc
-    ), "Qiskit/Tket Hamiltonians not equal"
+    assert Operator.from_circuit(qk_qct, layout=rlayout).equiv(tk_qc), (
+        "Qiskit/Tket Hamiltonians not equal"
+    )
 
 
 pstr = [

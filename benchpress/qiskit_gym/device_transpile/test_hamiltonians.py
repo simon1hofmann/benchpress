@@ -10,6 +10,7 @@
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
 """Test transpilation against a device"""
+
 import json
 import pytest
 from qiskit.quantum_info import SparsePauliOp
@@ -42,12 +43,15 @@ def pytest_generate_tests(metafunc):
 
 @benchpress_test_validation
 class TestWorkoutDeviceHamlibHamiltonians(WorkoutDeviceHamlibHamiltonians):
-
     def test_hamlib_hamiltonians_transpile(self, benchmark, hamiltonian_info):
         """Transpile a Hamiltonian against a target device"""
         if hamiltonian_info["ham_qubits"] > BACKEND.num_qubits:
             pytest.skip("Circuit too large for given backend.")
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         circuit = generate_hamiltonian_circuit(
             hamiltonian_info.pop("ham_hamlib_hamiltonian"), benchmark

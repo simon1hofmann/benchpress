@@ -31,7 +31,11 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
             Configuration.get_qasm_dir("qft") + "qft_N100.qasm", benchmark
         )
 
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():
@@ -44,7 +48,11 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
     def test_QV_100_transpile(self, benchmark):
         """Compile 10Q QV circuit against target backend"""
         circuit = QuantumVolume(100, 100, seed=12345)
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():
@@ -58,7 +66,11 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
         """Compile 89Q circSU2 circuit against target backend"""
         circuit = EfficientSU2(89, reps=3, entanglement="circular")
         input_circuit_properties(circuit, benchmark)
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():
@@ -72,7 +84,11 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
         """Compile 100Q circSU2 circuit against target backend"""
         circuit = EfficientSU2(100, reps=3, entanglement="circular")
         input_circuit_properties(circuit, benchmark)
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():
@@ -86,7 +102,11 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
         """Compile 100Q BV circuit against target backend"""
         circuit = bv_all_ones(100)
         input_circuit_properties(circuit, benchmark)
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():
@@ -103,7 +123,11 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
             + "square_heisenberg_N100.qasm",
             benchmark,
         )
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():
@@ -119,7 +143,11 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
             Configuration.get_qasm_dir("qaoa") + "qaoa_barabasi_albert_N100_3reps.qasm",
             benchmark,
         )
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():
@@ -135,7 +163,11 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
         """
         circuit = trivial_bvlike_circuit(100)
         input_circuit_properties(circuit, benchmark)
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():
@@ -152,7 +184,11 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
             benchmark,
         )
 
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():

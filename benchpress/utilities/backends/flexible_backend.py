@@ -46,7 +46,7 @@ class FlexibleBackend(GenericBackendV2):
         """
         if basis_gates is None:
             basis_gates = BASIS_GATES
-        self._basis_gates = basis_gates
+        self._basis_gates = list(basis_gates)
         self._coupling_map = None
         if layout == "square":
             dim = math.ceil(math.sqrt(min_qubits))
@@ -92,6 +92,7 @@ class FlexibleBackend(GenericBackendV2):
         self._layout = layout
         if cmap:
             cmap.make_symmetric()
+            cmap = CouplingMap(sorted(cmap.get_edges()))
 
         self._configuration = QasmBackendConfiguration(
             backend_name=f"FlexibleBackend-{layout}",
@@ -113,6 +114,7 @@ class FlexibleBackend(GenericBackendV2):
             basis_gates=self._basis_gates,
             coupling_map=cmap,
             control_flow=control_flow,
+            seed=Configuration.options["general"].get("seed", 42),
         )
 
     def __repr__(self):

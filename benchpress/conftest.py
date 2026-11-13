@@ -10,11 +10,20 @@
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
 # conftest.py
+import random
 import time
 import numpy
 import scipy
 import pytest
 from packaging.version import parse
+
+from benchpress.config import Configuration
+
+
+def pytest_configure(config):
+    seed = Configuration.options["general"].get("seed", 42)
+    random.seed(seed)
+    numpy.random.seed(seed)
 
 
 def pytest_benchmark_update_json(config, benchmarks, output_json):
@@ -31,6 +40,7 @@ def pytest_benchmark_update_json(config, benchmarks, output_json):
     else:
         output_json["total_duration"] = time.time() - reporter._sessionstarttime
 
+    output_json["benchpress_config"] = Configuration.options
     output_json["env_info"] = {
         "numpy": str(numpy.__version__),
         "scipy": str(scipy.__version__),

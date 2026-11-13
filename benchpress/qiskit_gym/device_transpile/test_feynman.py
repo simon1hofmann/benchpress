@@ -10,6 +10,7 @@
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
 """Test transpilation against a device"""
+
 import os
 import pytest
 
@@ -34,7 +35,6 @@ def pytest_generate_tests(metafunc):
 
 @benchpress_test_validation
 class TestWorkoutDeviceFeynman(WorkoutDeviceFeynman):
-
     def test_feynman_transpile(self, benchmark, filename):
         """Transpile a feynman benchmark qasm file against a target device"""
         circuit = qasm_circuit_loader(
@@ -42,7 +42,11 @@ class TestWorkoutDeviceFeynman(WorkoutDeviceFeynman):
         )
         if circuit.num_qubits > BACKEND.num_qubits:
             pytest.skip("Circuit too large for given backend.")
-        pm = generate_preset_pass_manager(OPTIMIZATION_LEVEL, BACKEND)
+        pm = generate_preset_pass_manager(
+            OPTIMIZATION_LEVEL,
+            BACKEND,
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
+        )
 
         @benchmark
         def result():

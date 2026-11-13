@@ -28,7 +28,9 @@ class TestWorkoutCircuitManipulate(WorkoutCircuitManipulate):
         basis [rx, ry, rz, cz]
         """
         translate = generate_preset_pass_manager(
-            1, basis_gates=["rx", "ry", "rz", "cz"]
+            1,
+            basis_gates=["rx", "ry", "rz", "cz"],
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
         ).translation
         circ = multi_control_circuit(16)
 
@@ -46,7 +48,9 @@ class TestWorkoutCircuitManipulate(WorkoutCircuitManipulate):
         to [sx, x, rz, cz]
         """
         translate = generate_preset_pass_manager(
-            1, basis_gates=["sx", "x", "rz", "cz"]
+            1,
+            basis_gates=["sx", "x", "rz", "cz"],
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
         ).translation
         circ = qasm_circuit_loader(
             Configuration.get_qasm_dir("qv") + "qv_N100_12345.qasm", benchmark
@@ -66,7 +70,9 @@ class TestWorkoutCircuitManipulate(WorkoutCircuitManipulate):
         basis [rz, sx, x, cz]
         """
         translate = generate_preset_pass_manager(
-            1, basis_gates=["rz", "sx", "x", "cz"]
+            1,
+            basis_gates=["rz", "sx", "x", "cz"],
+            seed_transpiler=Configuration.options["general"].get("seed", 42),
         ).translation
         cliff_circ = QuantumCircuit.from_qasm_file(
             Configuration.get_qasm_dir("clifford") + "clifford_20_12345.qasm"
