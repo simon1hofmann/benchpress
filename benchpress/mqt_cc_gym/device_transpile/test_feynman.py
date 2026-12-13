@@ -15,6 +15,7 @@
 import os
 
 import pytest
+from mqt.core.mlir import OutputFormat
 
 from benchpress.config import Configuration
 from benchpress.mqt_cc_gym.utils.io import mqt_prepare_compile
@@ -45,7 +46,7 @@ class TestWorkoutDeviceFeynman(WorkoutDeviceFeynman):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 

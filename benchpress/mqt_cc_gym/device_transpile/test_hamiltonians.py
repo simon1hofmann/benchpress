@@ -14,6 +14,7 @@
 import json
 
 import pytest
+from mqt.core.mlir import OutputFormat
 from qiskit.quantum_info import SparsePauliOp
 
 from benchpress.config import Configuration
@@ -56,7 +57,7 @@ class TestWorkoutDeviceHamlibHamiltonians(WorkoutDeviceHamlibHamiltonians):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         benchmark.extra_info.update(hamiltonian_info)
         result = result.to_qiskit(target=setup.target)

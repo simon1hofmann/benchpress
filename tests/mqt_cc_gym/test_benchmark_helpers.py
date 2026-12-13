@@ -41,15 +41,20 @@ def test_prepared_compilation_passes_configured_mapping_effort(monkeypatch):
         "mqt-cc",
         {"mapping_trials": 23, "mapping_iterations": 2},
     )
-    compiled = SimpleNamespace(compile_for_target=Mock())
-    monkeypatch.setattr(io, "_copy_to_qco", lambda _program: compiled)
+    compile_program = Mock()
+    monkeypatch.setattr(io, "compile_program", compile_program)
     setup = mqt_prepare_compile(QuantumCircuit(3), FlexibleBackend(3, layout="linear"))
     assert setup.options.mapping.trials == 23
     assert setup.options.mapping.iterations == 2
-    assert setup.compile() is compiled
-    compiled.compile_for_target.assert_called_once_with(
-        setup.environment, options=setup.options
-    )
+    assert setup.compile() is compile_program.return_value
+    compile_program.assert_called_once()
+    assert compile_program.call_args.args[0] is not setup.program
+    assert compile_program.call_args.kwargs == {
+        "target": setup.environment,
+        "output": io.OutputFormat.QCO_OPTIMIZED,
+        "options": setup.options,
+        "copy": True,
+    }
 
 
 @pytest.mark.parametrize("width, control_flow", [(0, False), (3, True)])

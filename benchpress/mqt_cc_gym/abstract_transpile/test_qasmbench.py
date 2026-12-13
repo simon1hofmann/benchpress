@@ -13,6 +13,7 @@
 """Test qasmbench against abstract backend topologies"""
 
 import pytest
+from mqt.core.mlir import OutputFormat
 
 from benchpress.mqt_cc_gym.utils.io import mqt_prepare_compile
 from benchpress.utilities.backends import FlexibleBackend
@@ -48,7 +49,7 @@ class TestWorkoutAbstractQasmBenchSmall(WorkoutAbstractQasmBenchSmall):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 
@@ -70,7 +71,7 @@ class TestWorkoutAbstractQasmBenchMedium(WorkoutAbstractQasmBenchMedium):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 
@@ -92,7 +93,7 @@ class TestWorkoutAbstractQasmBenchLarge(WorkoutAbstractQasmBenchLarge):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 

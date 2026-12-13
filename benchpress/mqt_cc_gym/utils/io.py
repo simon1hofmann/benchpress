@@ -224,16 +224,25 @@ class _PreparedMQTCompile:
     def target(self):
         return self.environment.target
 
-    def compile(self):
+    def compile(self, *, output=OutputFormat.QCO_OPTIMIZED):
         """Compile a fresh native program without repeating target setup."""
         if (
             isinstance(self.program, (QCProgram, QCOProgram))
             and not self.program.is_valid
         ):
             raise ValueError("Cannot compile a consumed MQT program")
-        qco = _copy_to_qco(self.program)
-        qco.compile_for_target(self.environment, options=self.options)
-        return qco
+        # Typed inputs are copied by the compiler. Copy Qiskit inputs here so
+        # cached lazy gate definitions cannot skip synthesis in later samples.
+        program = self.program
+        if isinstance(program, QuantumCircuit):
+            program = program.copy()
+        return compile_program(
+            program,
+            target=self.environment,
+            output=output,
+            options=self.options,
+            copy=True,
+        )
 
 
 def mqt_prepare_compile(program, backend) -> _PreparedMQTCompile:
@@ -253,16 +262,3 @@ def mqt_prepare_compile(program, backend) -> _PreparedMQTCompile:
         if f"mapping_{name}" in settings:
             setattr(options.mapping, name, settings[f"mapping_{name}"])
     return _PreparedMQTCompile(program, environment, options)
-
-
-def _copy_to_qco(program):
-    """Lower a fresh copy inside each timed compilation."""
-    if isinstance(program, QCOProgram):
-        return program.copy()
-    if isinstance(program, QCProgram):
-        return program.to_qco(copy=True)
-    if isinstance(program, QuantumCircuit):
-        # Core may cache lazy definitions on reusable Qiskit inputs. Copy so
-        # every timed round includes their synthesis.
-        program = program.copy()
-    return compile_program(program, output=OutputFormat.QCO)

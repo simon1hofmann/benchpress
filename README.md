@@ -89,12 +89,12 @@ python -m pytest benchpress/qiskit_gym/abstract_transpile/test_qasmbench.py::Tes
 Replace `Small` with `Medium` or `Large`, select `device_transpile`, or select the
 whole gym. Run the integration checks with `python -m pytest tests/mqt_cc_gym`.
 
-The MQT timer includes input copying/import, QC-to-QCO lowering, target
-compilation and conversion back to QC. Target setup, Qiskit export, metrics and
-validation remain outside the timer. Qiskit inputs are copied each round because
-import can cache lazy gate definitions; omitting the copy would skip synthesis
-in later samples. Exports consume their native output; callers that need to
-reuse it must request `copy=True`.
+The MQT Core timer includes input copying/import, QC-to-QCO lowering, target
+compilation and conversion back to QC in a single compiler call. Target setup,
+Qiskit export, metrics and validation remain outside the timer. Each round
+copies its Qiskit input because import can cache lazy gate definitions and
+skip synthesis in later samples. Exports consume their native output. Use
+`copy=True` to reuse it.
 
 The three native-basis manipulation workloads use gate-set targets, preserving
 logical wire order and idle qubits without device placement. Their JSON records

@@ -12,6 +12,7 @@
 """Test Hamiltonians against abstract backend topologies"""
 
 import pytest
+from mqt.core.mlir import OutputFormat
 
 from benchpress.mqt_cc_gym.utils.io import (
     mqt_get_num_qubits,
@@ -42,7 +43,7 @@ class TestWorkoutAbstractHamiltonians(WorkoutAbstractHamiltonians):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         benchmark.extra_info.update(circ_and_topo[0])
         result = result.to_qiskit(target=setup.target)

@@ -27,7 +27,13 @@ from benchpress.mqt_cc_gym.utils.io import (
 from benchpress.mqt_cc_gym.utils.mqt_backend_utils import (
     get_mqt_bench_backend,
 )
-from mqt.core.mlir import CompilerTarget, PayloadEncoding, QCOProgram, QCProgram
+from mqt.core.mlir import (
+    CompilerTarget,
+    OutputFormat,
+    PayloadEncoding,
+    QCOProgram,
+    QCProgram,
+)
 from qiskit import QuantumCircuit
 from qiskit.circuit.library import PauliEvolutionGate, efficient_su2
 from qiskit.quantum_info import Operator, SparsePauliOp
@@ -122,7 +128,8 @@ def test_mqt_synthesizes_symbolic_single_qubit_gates_for_target():
     assert set(converted.count_ops()) <= {"rz", "sx", "x", "cz", "id"}
 
 
-def test_mqt_compile_preserves_unmeasured_circuit_without_mutating_it():
+@pytest.mark.parametrize("output", [OutputFormat.QCO_OPTIMIZED, OutputFormat.QC])
+def test_mqt_compile_preserves_unmeasured_circuit_without_mutating_it(output):
     """Target compilation keeps unitary work without observations."""
     from benchpress.utilities.backends import FlexibleBackend
 
@@ -137,8 +144,8 @@ def test_mqt_compile_preserves_unmeasured_circuit_without_mutating_it():
     assert setup.program is prog
     assert "measure" not in setup.program.ir.lower()
 
-    result = setup.compile()
-    assert "qco." in result.ir
+    result = setup.compile(output=output)
+    assert isinstance(result, QCProgram if output == OutputFormat.QC else QCOProgram)
     converted = result.to_qiskit(target=setup.target)
     assert not result.is_valid
     assert len(converted.data) > 0
@@ -167,24 +174,18 @@ def test_prepared_compile_reuses_validation_and_preserves_input(monkeypatch, via
     if via_qco:
         program = program.to_qco()
     original_ir = program.ir
-    native_compile = QCOProgram.compile_for_target
+    native_compile = mqt_io.compile_program
     setup = mqt_prepare_compile(program, FlexibleBackend(2, layout="all-to-all"))
     assert program.ir == original_ir
 
-    lower = mqt_io._copy_to_qco
-    lowered = []
-
-    def lower_fresh_input(candidate):
+    def compile_with_payload(candidate, *, target, output, options, copy):
         assert candidate is program
-        result = lower(candidate)
-        lowered.append(result)
-        return result
-
-    def compile_with_payload(candidate, environment, *, options):
-        assert environment is setup.environment
+        assert copy is True
+        assert output == OutputFormat.QC
+        assert target is setup.environment
         assert options is setup.options
-        assert environment.target.num_sites == setup.target.num_sites
-        payload = environment.payload_specification
+        assert target.target.num_sites == setup.target.num_sites
+        payload = target.payload_specification
         assert payload.format.format_id == "openqasm"
         assert payload.format.version == ">=3.0.0,<4.0.0"
         assert payload.format.encoding == PayloadEncoding.TEXT
@@ -196,7 +197,9 @@ def test_prepared_compile_reuses_validation_and_preserves_input(monkeypatch, via
             "classical-assignment",
         }
         assert not payload.optional_capabilities_known
-        return native_compile(candidate, environment, options=options)
+        return native_compile(
+            candidate, target=target, output=output, options=options, copy=copy
+        )
 
     def fail_if_reprepared(*args, **kwargs):
         pytest.fail("prepared compilation must not repeat validation or target setup")
@@ -204,17 +207,13 @@ def test_prepared_compile_reuses_validation_and_preserves_input(monkeypatch, via
     monkeypatch.setattr(mqt_io, "_resolve_compiler_target", fail_if_reprepared)
     monkeypatch.setattr(mqt_io, "TargetEnvironment", fail_if_reprepared)
     monkeypatch.setattr(mqt_io, "PayloadSpecification", fail_if_reprepared)
-    monkeypatch.setattr(mqt_io, "_copy_to_qco", lower_fresh_input)
-    monkeypatch.setattr(QCOProgram, "compile_for_target", compile_with_payload)
+    monkeypatch.setattr(mqt_io, "compile_program", compile_with_payload)
     for _ in range(2):
-        result = setup.compile().to_qc()
+        result = setup.compile(output=OutputFormat.QC)
         assert isinstance(result, QCProgram)
         converted = result.to_qiskit(target=setup.target)
         assert Operator(converted).equiv(Operator(source))
         assert program.ir == original_ir
-    assert len(lowered) == 2
-    assert lowered[0] is not lowered[1]
-    assert all(candidate is not program for candidate in lowered)
 
 
 def test_hamiltonian_synthesis_is_repeated_inside_compilation(monkeypatch):
@@ -237,7 +236,7 @@ def test_hamiltonian_synthesis_is_repeated_inside_compilation(monkeypatch):
     expected = QuantumCircuit(2)
     expected.rzz(1.0, 0, 1)
     for round_number in (1, 2):
-        result = setup.compile().to_qc()
+        result = setup.compile(output=OutputFormat.QC)
         assert len(definitions) == round_number
         assert definitions[-1] is not source.data[0].operation
         assert isinstance(result, QCProgram)
@@ -502,7 +501,8 @@ def test_mqt_inspection_rejects_unknown_width():
         mqt_get_num_qubits(program)
 
 
-def test_dynamic_compile_and_export():
+@pytest.mark.parametrize("output", [OutputFormat.QCO_OPTIMIZED, OutputFormat.QC])
+def test_dynamic_compile_and_export(output):
     from benchpress.utilities.backends import FlexibleBackend
 
     program = mqt_import_qasm(
@@ -513,5 +513,5 @@ def test_dynamic_compile_and_export():
     setup = mqt_prepare_compile(
         program, FlexibleBackend(2, layout="linear", control_flow=True)
     )
-    exported = setup.compile().to_qiskit(target=setup.target)
+    exported = setup.compile(output=output).to_qiskit(target=setup.target)
     assert QCProgram.from_qiskit(exported).to_qco().sample(shots=1, seed=1) == {"11": 1}

@@ -13,6 +13,7 @@
 """Test summit benchmarks"""
 
 import pytest
+from mqt.core.mlir import OutputFormat
 from qiskit.circuit.library import QuantumVolume, efficient_su2
 
 from benchpress.config import Configuration
@@ -51,7 +52,7 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 
@@ -66,7 +67,7 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 
@@ -81,7 +82,7 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
         assert set(result.parameters) == set(prog.parameters)
@@ -96,7 +97,7 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
         assert set(result.parameters) == set(prog.parameters)
@@ -111,7 +112,7 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 
@@ -129,7 +130,7 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 
@@ -146,7 +147,7 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 
@@ -161,7 +162,7 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 
@@ -178,7 +179,7 @@ class TestWorkoutDeviceTranspile100Q(WorkoutDeviceTranspile100Q):
 
         @benchmark
         def result():
-            return setup.compile().to_qc()
+            return setup.compile(output=OutputFormat.QC)
 
         result = result.to_qiskit(target=setup.target)
 
