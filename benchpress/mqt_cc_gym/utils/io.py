@@ -99,6 +99,27 @@ def mqt_record_input_properties(circuit, benchmark):
     benchmark.extra_info["input_has_control_flow"] = has_control_flow
 
 
+def _two_qubit_depth(circuit, gate, operations):
+    """Count entangling layers across gates, barriers and measurements."""
+    if circuit.num_vars or "store" in operations:
+        # Qiskit resolves dependencies through classical expressions.
+        return circuit.depth(filter_function=lambda inst: inst.name == gate)
+
+    depths = dict.fromkeys(circuit.qubits, 0)
+    depths.update(dict.fromkeys(circuit.clbits, 0))
+    for inst in circuit.data:
+        # Measurements into the same bit can synchronize distinct qubits.
+        wires = inst.qubits + inst.clbits
+        if len(wires) == 2:
+            a, b = wires
+            depths[a] = depths[b] = max(depths[a], depths[b]) + (inst.name == gate)
+        elif len(wires) > 2:
+            level = max(map(depths.__getitem__, wires))
+            for wire in wires:
+                depths[wire] = level
+    return max(depths.values(), default=0)
+
+
 def mqt_record_output_properties(circuit, two_qubit_gate, benchmark, *, target=None):
     """Record native output metrics, counting each control-flow block once."""
     qc = (
@@ -132,9 +153,7 @@ def mqt_record_output_properties(circuit, two_qubit_gate, benchmark, *, target=N
         None if exclude_comparison else gate_count
     )
     benchmark.extra_info["output_depth_2q"] = (
-        None
-        if exclude_comparison
-        else qc.depth(filter_function=lambda x: x.name == two_qubit_gate)
+        None if exclude_comparison else _two_qubit_depth(qc, two_qubit_gate, operations)
     )
     if exclude_comparison:
         # Other gyms do not consistently count nested blocks. Keep the raw

@@ -6,7 +6,10 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from benchpress.utilities.preflight import timeout_preflight
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import CZGate, RZGate, SXGate
+from qiskit.transpiler import Target
+
 from benchpress.mqt_cc_gym.utils.io import (
     mqt_load_qasm,
     mqt_prepare_compile,
@@ -15,9 +18,7 @@ from benchpress.mqt_cc_gym.utils.io import (
 )
 from benchpress.mqt_cc_gym.utils.validation import mqt_circuit_validation
 from benchpress.utilities.backends import FlexibleBackend
-from qiskit import QuantumCircuit
-from qiskit.circuit.library import CZGate, RZGate, SXGate
-from qiskit.transpiler import Target
+from benchpress.utilities.preflight import timeout_preflight
 
 
 @pytest.mark.parametrize("gyms", [("mqt_cc_gym",), ("mqt_cc_gym", "qiskit_gym")])
@@ -146,6 +147,28 @@ def test_straight_line_metrics_remain_comparable_including_zero_counts():
         circuit.cz(0, 1)
 
 
+@pytest.mark.parametrize("bits, expected", [(0, 3), (1, 4), (2, 4)])
+def test_filtered_depth_respects_barriers_and_classical_dependencies(bits, expected):
+    circuit = QuantumCircuit(5, bits)
+    circuit.cz(0, 1)
+    circuit.sx(0)
+    circuit.cz(2, 3)
+    circuit.cz(1, 2)
+    circuit.barrier(0, 2, 4)
+    circuit.cz(4, 3)
+    if bits:
+        circuit.measure(4, 0)
+        if bits == 2:
+            circuit.store(circuit.clbits[1], circuit.clbits[0])
+        circuit.measure(0, bits - 1)
+    circuit.cz(0, 1)
+    benchmark = SimpleNamespace(extra_info={})
+    mqt_record_output_properties(circuit, "cz", benchmark)
+    assert benchmark.extra_info["output_gate_count_2q"] == 5
+    assert circuit.depth(filter_function=lambda inst: inst.name == "cz") == expected
+    assert benchmark.extra_info["output_depth_2q"] == expected
+
+
 def test_eliminated_input_control_flow_stays_out_of_comparison(tmp_path):
     source = tmp_path / "conditional.qasm"
     source.write_text(
@@ -190,10 +213,25 @@ def test_validation_preserves_operation_sites_and_parameters():
     wrong_site = QuantumCircuit(2)
     wrong_site.sx(1)
     wrong_angle = QuantumCircuit(2)
+    wrong_angle.rz(0.5, 0)
     wrong_angle.rz(0.25, 0)
     for circuit in (wrong_site, wrong_angle):
         with pytest.raises(ValueError, match="Backend does not support"):
             mqt_circuit_validation(circuit, backend)
+
+
+def test_validation_rechecks_topology_after_mutation():
+    circuit = QuantumCircuit(2)
+    circuit.cz(0, 1)
+    circuit.cz(0, 1)
+    backend = FlexibleBackend(2, layout="linear")
+    assert mqt_circuit_validation(circuit, backend)
+    graph = backend.coupling_map.graph
+    graph.remove_edge(0, 1)
+    assert mqt_circuit_validation(circuit, backend)
+    graph.remove_edge(1, 0)
+    with pytest.raises(ValueError, match="not in backend topology"):
+        mqt_circuit_validation(circuit, backend)
 
 
 @pytest.mark.parametrize("outcome", ["success", "error", "timeout"])
